@@ -1,0 +1,27 @@
+# ============ frp 明文 HTTP 强制跳转 HTTPS 用的代理 ============
+# 追加到 frpc.toml 末尾，然后重启 frpc 即可。
+#
+# 要点：
+#   * type 必须是 "http"，不能是 "https"。
+#     只有 http 代理会注册到 frps 的 HTTP 路由表；https 代理只走 SNI，
+#     明文请求根本到不了它，表现为 404 或连接被拒。
+#   * 不要写 [proxies.plugin]，也不需要 crtPath / keyPath。
+#     这里只是把明文转给本地跳转服务，TLS 与它无关。
+#   * localPort 要和 redirect_server.py 的监听端口一致（默认 8080）。
+#   * name 全局唯一，不能和已有代理重名。
+#
+# 加域名：复制一组，改 name 和 customDomains 两行即可。
+
+[[proxies]]
+name = "app1-http"
+type = "http"
+customDomains = ["app1.example.com"]
+localIP = "127.0.0.1"
+localPort = 8080
+
+[[proxies]]
+name = "app2-http"
+type = "http"
+customDomains = ["app2.example.com"]
+localIP = "127.0.0.1"
+localPort = 8080

@@ -1,0 +1,30 @@
+[Unit]
+Description=frp HTTP to HTTPS redirect responder (301)
+Documentation=https://github.com/fatedier/frp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+# 只监听回环，不对外暴露。加域名不需要改这里（白名单留空 = 放行任何合法域名）
+Environment=REDIRECT_LISTEN=127.0.0.1:8080
+Environment=REDIRECT_STATUS=301
+ExecStart=/usr/bin/python3 __FRP_DIR__/redirect_server.py
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+# 基础加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
